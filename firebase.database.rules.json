@@ -1,0 +1,141 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".read": "$uid === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'admin'",
+        ".write": "root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      }
+    },
+    "parentAccess": {
+      "$emailKey": {
+        ".read": "root.child('users').child(auth.uid).child('role').val() === 'admin'",
+        ".write": "root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      }
+    },
+    "driverAccess": {
+      "$emailKey": {
+        ".read": "root.child('users').child(auth.uid).child('role').val() === 'admin'",
+        ".write": "root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      }
+    },
+    "students": {
+      ".indexOn": [
+        "id",
+        "parentUid",
+        "driverId",
+        "routeId"
+      ],
+      ".read": "root.child('users').child(auth.uid).child('role').val() === 'admin' || (query.orderByChild === 'parentUid' && query.equalTo === auth.uid) || (root.child('users').child(auth.uid).child('role').val() === 'driver' && query.orderByChild === 'driverId' && query.equalTo === root.child('users').child(auth.uid).child('driverId').val())",
+      "$studentId": {
+        ".write": "root.child('users').child(auth.uid).child('role').val() === 'admin'",
+        "status": {
+          ".read": "auth != null && (data.parent().child('parentUid').val() === auth.uid || (root.child('users').child(auth.uid).child('role').val() === 'driver' && data.parent().child('driverId').val() === root.child('users').child(auth.uid).child('driverId').val() && data.parent().child('accessStatus').val() === 'active'))",
+          ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'driver' && data.parent().child('driverId').val() === root.child('users').child(auth.uid).child('driverId').val() && data.parent().child('accessStatus').val() === 'active' && newData.isString() && (newData.val() === 'boarded' || newData.val() === 'waiting') && !(data.parent().child('absentUntil').isNumber() && data.parent().child('absentUntil').val() > now)",
+          ".validate": "newData.isString() && (newData.val() === 'boarded' || newData.val() === 'waiting')"
+        },
+        "absentUntil": {
+          ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'parent' && data.parent().child('parentUid').val() === auth.uid && data.parent().child('accessStatus').val() === 'active' && newData.isNumber()",
+          ".validate": "newData.isNumber() && newData.val() >= 0 && (newData.val() === data.val() || newData.val() === 0 || (newData.val() > now && newData.val() <= now + 86400000))"
+        }
+      }
+    },
+    "drivers": {
+      ".indexOn": [
+        "id",
+        "routeId"
+      ],
+      ".read": "auth != null",
+      ".write": "root.child('users').child(auth.uid).child('role').val() === 'admin'"
+    },
+    "routes": {
+      ".indexOn": [
+        "id",
+        "driverId"
+      ],
+      ".read": "auth != null",
+      ".write": "root.child('users').child(auth.uid).child('role').val() === 'admin'"
+    },
+    "liveLocations": {
+      "$driverId": {
+        ".read": "auth != null",
+        ".write": "root.child('users').child(auth.uid).child('driverId').val() === $driverId || root.child('users').child(auth.uid).child('role').val() === 'admin'",
+        ".validate": "newData.hasChildren(['lat','lng','speed','updatedAt']) && newData.child('lat').isNumber() && newData.child('lng').isNumber() && newData.child('speed').isNumber()"
+      }
+    },
+    "tripStatus": {
+      "$driverId": {
+        ".read": "auth != null",
+        ".write": "root.child('users').child(auth.uid).child('driverId').val() === $driverId || root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      }
+    },
+    "tripTracks": {
+      "$driverId": {
+        ".read": "auth != null",
+        ".write": "root.child('users').child(auth.uid).child('driverId').val() === $driverId || root.child('users').child(auth.uid).child('role').val() === 'admin'",
+        "$point": {
+          ".validate": "newData.hasChildren(['lat','lng','updatedAt']) && newData.child('lat').isNumber() && newData.child('lng').isNumber()"
+        }
+      }
+    },
+    "routePickupLocations": {
+      "$routeId": {
+        ".read": "auth != null",
+        "$parentUid": {
+          ".write": "$parentUid === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'admin'",
+          ".validate": "newData.hasChildren(['lat','lng','updatedAt']) && newData.child('lat').isNumber() && newData.child('lng').isNumber()"
+        }
+      }
+    },
+    "routeLocations": {
+      "$routeId": {
+        ".read": "auth != null",
+        ".write": "root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'driver'",
+        "$point": {
+          ".validate": "newData.hasChildren(['lat','lng','updatedAt']) && newData.child('lat').isNumber() && newData.child('lng').isNumber() && (root.child('users').child(auth.uid).child('role').val() === 'admin' || newData.child('automatic').val() !== true || (newData.child('driverId').isString() && root.child('tripStatus').child(newData.child('driverId').val()).child('active').val() === true && root.child('tripStatus').child(newData.child('driverId').val()).child('startedAt').val() === newData.child('tripStartedAt').val()))"
+        }
+      }
+    },
+    "emergencyAlerts": {
+      "$routeId": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+        "$alertId": {
+          ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'driver' && !data.exists() && newData.exists() && newData.child('driverId').val() === root.child('users').child(auth.uid).child('driverId').val() && newData.child('driverKey').isString() && root.child('drivers').child(newData.child('driverKey').val()).child('id').val() === newData.child('driverId').val() && root.child('drivers').child(newData.child('driverKey').val()).child('routeId').val() === $routeId && newData.child('routeId').val() === $routeId",
+          ".validate": "newData.hasChildren(['driverId','message','createdAt','active']) && newData.child('message').isString() && newData.child('message').val().length > 0 && newData.child('message').val().length <= 2000 && newData.child('createdAt').isNumber() && newData.child('active').isBoolean() && (!newData.child('location').exists() || (newData.child('location').hasChildren(['lat','lng','updatedAt']) && newData.child('location').child('lat').isNumber() && newData.child('location').child('lat').val() >= -90 && newData.child('location').child('lat').val() <= 90 && newData.child('location').child('lng').isNumber() && newData.child('location').child('lng').val() >= -180 && newData.child('location').child('lng').val() <= 180 && newData.child('location').child('updatedAt').isNumber()))"
+        }
+      }
+    },
+    "notificationDismissals": {
+      "$uid": {
+        ".read": "$uid === auth.uid",
+        ".write": "$uid === auth.uid"
+      }
+    },
+    "driverChats": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      "$driverId": {
+        ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'driver' && root.child('users').child(auth.uid).child('driverId').val() === $driverId",
+        "$studentKey": {
+          ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'parent' && root.child('students').child($studentKey).child('parentUid').val() === auth.uid && root.child('students').child($studentKey).child('accessStatus').val() === 'active' && root.child('students').child($studentKey).child('driverId').val() === $driverId",
+          ".indexOn": [
+            "createdAt"
+          ],
+          "$messageId": {
+            ".write": "!data.exists() && newData.exists() && ((auth != null && root.child('users').child(auth.uid).child('role').val() === 'parent' && root.child('students').child($studentKey).child('parentUid').val() === auth.uid && root.child('students').child($studentKey).child('accessStatus').val() === 'active' && root.child('students').child($studentKey).child('driverId').val() === $driverId) || ((auth != null && root.child('users').child(auth.uid).child('role').val() === 'driver' && root.child('users').child(auth.uid).child('driverId').val() === $driverId) && root.child('students').child($studentKey).child('driverId').val() === $driverId && root.child('students').child($studentKey).child('accessStatus').val() === 'active' && root.child('students').child($studentKey).child('parentUid').isString())) && newData.child('senderUid').val() === auth.uid && newData.child('senderRole').val() === root.child('users').child(auth.uid).child('role').val()",
+            ".validate": "newData.hasChildren(['text','studentId','studentName','parentUid','parentName','senderUid','senderRole','createdAt']) && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 2000 && newData.child('studentId').val() === root.child('students').child($studentKey).child('id').val() && newData.child('studentName').val() === root.child('students').child($studentKey).child('name').val() && newData.child('parentUid').val() === root.child('students').child($studentKey).child('parentUid').val() && newData.child('parentName').isString() && newData.child('createdAt').isNumber() && newData.child('createdAt').val() >= now - 60000 && newData.child('createdAt').val() <= now + 60000"
+          }
+        }
+      }
+    },
+    "nurseryLocations": {
+      "$driverId": {
+        ".read": "auth != null",
+        ".write": "(auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin') || (auth != null && root.child('users').child(auth.uid).child('role').val() === 'driver' && root.child('users').child(auth.uid).child('driverId').val() === $driverId)",
+        ".validate": "newData.hasChildren(['lat','lng','updatedAt','driverId','name']) && newData.child('lat').isNumber() && newData.child('lat').val() >= -90 && newData.child('lat').val() <= 90 && newData.child('lng').isNumber() && newData.child('lng').val() >= -180 && newData.child('lng').val() <= 180 && newData.child('updatedAt').isNumber() && newData.child('driverId').val() === $driverId && newData.child('name').isString()"
+      }
+    }
+  }
+}
