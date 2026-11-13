@@ -1,4 +1,8 @@
-export type Role = "admin" | "parent";
+export type Role = "admin" | "parent" | "teacher";
+export type Teacher = { uid: string; name: string; email: string; phone: string; active: boolean };
+export type ClassroomStudent = { key: string; id: string; name: string; className: string; parentName: string; parentEmail: string; phone: string };
+export type FeeRecord = { due: number; paid: number; note: string; updatedAt: number; updatedBy: string };
+export type AttendanceRecord = { status: "present" | "absent" | "late"; updatedAt: number; updatedBy: string };
 export type Student = { id:string; firebaseKey?:string; name:string; age:number; className:string; parentName:string; parentEmail:string; parentUid?:string; accessStatus?:"pending"|"active"|"revoked"; phone:string; address:string; driverId?:string; routeId?:string; status?:"boarded"|"waiting" };
 export type Driver = { id:string; name:string; phone:string; license:string; vehicle:string; routeId?:string; status:"active"|"off-duty" };
 export type Coordinate = { lat:number; lng:number };

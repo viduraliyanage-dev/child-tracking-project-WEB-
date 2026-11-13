@@ -8,6 +8,28 @@
         ".write": "root.child('users').child(auth.uid).child('role').val() === 'admin'"
       }
     },
+    "teachers": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      ".write": false
+    },
+    "studentFees": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      ".write": false,
+      "$month": {
+        "$studentKey": {
+          ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'parent' && root.child('students').child($studentKey).child('parentUid').val() === auth.uid && root.child('students').child($studentKey).child('accessStatus').val() === 'active'"
+        }
+      }
+    },
+    "studentAttendance": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      ".write": false,
+      "$date": {
+        "$studentKey": {
+          ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'parent' && root.child('students').child($studentKey).child('parentUid').val() === auth.uid && root.child('students').child($studentKey).child('accessStatus').val() === 'active'"
+        }
+      }
+    },
     "parentAccess": {
       "$emailKey": {
         ".read": "root.child('users').child(auth.uid).child('role').val() === 'admin'",

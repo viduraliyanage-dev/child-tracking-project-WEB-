@@ -3,6 +3,7 @@ import { SiteHeader } from "@/components/site-header";
 import { Baby, Bus, Heart, MapPinned, ShieldCheck, Clock, Phone, ChevronRight, MapPin, GraduationCap } from "@/components/icons";
 
 export default function Home() {
+  const downloadUrl = process.env.NEXT_PUBLIC_APP_DOWNLOAD_URL?.trim();
   return <>
     <SiteHeader />
     <main>
@@ -12,7 +13,7 @@ export default function Home() {
           <h1>Stay close,<br /><em>every mile.</em></h1>
           <p>A calmer school run starts here. Thoughtful nursery care and safe transport keep your little one&apos;s journey in sight.</p>
           <div className="hero-actions">
-            <Link className="btn primary" href="/login">Open parent portal <ChevronRight /></Link>
+            <Link className="btn primary" href="/login?role=parent">Open parent portal <ChevronRight /></Link>
             <Link className="btn ghost" href="/track-system"><MapPinned /> Track the nursery bus</Link>
           </div>
           <div className="trust"><span><ShieldCheck /> Safe handovers</span><span><Heart /> Thoughtful care</span><span><Bus /> Connected journeys</span></div>
@@ -46,6 +47,7 @@ export default function Home() {
         <div><span className="eyebrow light">Your daily peace of mind</span><h2>Every little journey,<br />closer to you.</h2><p>From the first pickup to the nursery door, follow the bus location and find your child&apos;s driver and route details in one place.</p><Link className="btn white" href="/track-system">Open bus tracking <ChevronRight /></Link></div>
         <div className="phone" aria-label="Illustrative mobile tracking preview"><div className="phone-top" /><small>Ilama Preschool · Parent portal</small><b>Your little journey, in sight.</b><div className="mini-map"><span className="route-line" /><i><MapPin /></i><strong><Bus /></strong><em><GraduationCap /></em></div><div className="eta"><Clock /> Bus & nursery <b>Journey preview</b></div></div>
       </section>
+      <section id="download-app" className="section app-download"><div><span className="eyebrow">Ilama on your phone</span><h2>Download app</h2><p>Follow your child&apos;s nursery journey, view fees and attendance, and stay connected wherever you are.</p></div><div>{downloadUrl ? <a className="btn primary" href={downloadUrl}>Download app <ChevronRight /></a> : <><span className="pill">Download coming soon</span><p>Use the parent portal while the app download is being prepared.</p><Link className="btn ghost" href="/login?role=parent">Open parent portal <ChevronRight /></Link></>}</div></section>
       <section className="cta"><div><span>Come say hello</span><h2>A little peace of mind starts here.</h2></div><div><a className="btn primary" href="tel:+94112345678"><Phone /> Book a visit</a><p>Mon–Fri · 7:00 AM–5:30 PM</p></div></section>
     </main>
     <footer><Link href="/" className="brand"><span className="brand-mark"><Bus /></span><span>Ilama <b>Preschool</b><small>Nursery & Childcare</small></span></Link><p>Growing kind hearts and curious minds since 2016.</p><span>© 2026 Ilama Preschool</span></footer>

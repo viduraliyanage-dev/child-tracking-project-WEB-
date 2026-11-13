@@ -24,7 +24,7 @@ copy .env.example .env.local
 npm run dev
 ```
 
-Open `http://localhost:3000`. Without Firebase credentials the app uses demo mode. Use the prefilled login details (or any email and a password of four or more characters).
+Open `http://localhost:3000`. Without Firebase credentials the app uses demo mode. Use `admin@littleroutes.lk` for demo admin login. Demo parent login accepts any email. Both require a password of four or more characters.
 
 ## Firebase setup
 
@@ -41,6 +41,8 @@ users/{ADMIN_UID}: {
   "role": "admin"
 }
 ```
+
+Web login verifies the account role at `users/{uid}/role`. Admin login requires `admin`; parent login requires `parent`; teacher login requires `teacher`. Missing roles and failed role checks deny login. Admin pages also check the verified role on navigation and reload. Database rules and server API role checks enforce access to the underlying data.
 
 Parent access is created automatically when an admin adds a student. The server route verifies the admin ID token, creates or reuses the Firebase Auth user, applies the parent role, links the Firebase UID to the student, and generates a password-setup link. Configure the three server-only `FIREBASE_ADMIN_*` values from a Firebase service account. Never prefix these credentials with `NEXT_PUBLIC_`.
 
@@ -77,3 +79,27 @@ The web app shares the mobile palette: teal `#208577`, ink `#163D3B`, background
 Parent Home displays all linked children's route cards together. Each card retains its own driver contact and tracking link. Tracking labels its built-in illustrated map as a preview and waits for a real GPS update before showing a speed/update time.
 
 `web-ui-preview/` contains screenshots and local review scripts. `parent-sample.html` and `admin-sample.html` render the actual components with fictional sample data for layout review, without Firebase calls. Run `node web-ui-preview/make-fixtures.cjs` to refresh those samples. With the app running on port 3100, `node web-ui-preview/review.cjs` checks desktop/mobile layouts using installed Chrome. Actual account changes and Firebase writes are not exercised by the visual review.
+
+## Teacher management and classroom portal
+
+The main **Login** page offers **Parent** and **Teacher** choices. Admin login remains a separate link. In **Admin → Teachers**, add the teacher's name, separate email, phone and an initial password (at least six characters). Share the password privately. Teachers can request a password reset from their login page. Existing parent/admin emails cannot be converted into teacher accounts.
+
+Teachers can view all nursery students and parent contact details, search and filter by class, enter monthly fees in LKR (amount due, total paid and a note), and mark daily attendance as Present, Absent or Late. Fee balances are calculated per student and month. The paid amount is the month's cumulative total; this is a fee tracker, not an online payment processor. Attendance dates default to Sri Lanka time and can be changed to review or correct earlier records.
+
+Teacher creation and classroom writes require Firebase Authentication and the server-only `FIREBASE_ADMIN_*` service account configuration. Demo mode does not persist teacher accounts, fees or attendance. Deploy the updated `firebase.database.rules.json` before use. Staff API routes verify ID tokens, database roles and active teacher access on every request. Disabling a teacher disables Firebase login, revokes refresh tokens and removes the database role. Teachers cannot add other teachers or use admin pages. Fee/attendance records include the last editor UID and update time.
+
+Additional database paths:
+
+```text
+teachers/{uid}                         name, email, phone, active, updatedAt, updatedBy
+studentFees/{YYYY-MM}/{studentKey}      due, paid, note, updatedAt, updatedBy
+studentAttendance/{YYYY-MM-DD}/{key}    status, updatedAt, updatedBy
+```
+
+Run `node --test tests/*.test.cjs` and `npm run build` to verify the implementation. For desktop/mobile layout previews with fictional data, run `node web-ui-preview/make-teacher-fixtures.cjs` then `node web-ui-preview/review-teachers.cjs`. These previews do not test real Firebase account creation or live writes.
+
+## Parent fees and attendance
+
+Parents can open **Fees** and **Attendance** on the web dashboard, or **School → Fees / Attendance** in the mobile app. They can choose among their actively linked children, review a month's amount due, total paid, balance and teacher note, or select a date to view the teacher's attendance entry. Updates appear through realtime listeners. A missing record is shown as not yet recorded; it is not treated as a zero fee or an absence.
+
+Deploy the updated `firebase.database.rules.json` to enable these reads. Parents may read only `studentFees/{month}/{theirStudentKey}` and `studentAttendance/{date}/{theirStudentKey}` while the student's `parentUid` matches their authenticated UID and `accessStatus` is `active`. Reading an entire fee/attendance collection and editing teacher records remain blocked. Switching student or account clears the previously displayed records. Teacher classroom attendance is separate from the mobile parent's transport absence setting.
