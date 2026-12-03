@@ -44,6 +44,8 @@ users/{ADMIN_UID}: {
 
 Web login verifies the account role at `users/{uid}/role`. Admin login requires `admin`; parent login requires `parent`; teacher login requires `teacher`. Missing roles and failed role checks deny login. Admin pages also check the verified role on navigation and reload. Database rules and server API role checks enforce access to the underlying data.
 
+When adding or editing a student, select their Route. Saving reads the current route and driver records and assigns that route's driver to the student, including both children in a multiple-child save. A driver linked through Driver management's Assign route is also supported when the route has no explicit driver. Changing or removing a student's route recalculates or clears the driver assignment. The student list displays the assigned driver. To repair an older student with a missing driver, open Edit, select the correct route, and Update. Parent Access must still be active for the student to appear among the driver's available children.
+
 Parent access is created automatically when an admin adds a student. The server route verifies the admin ID token, creates or reuses the Firebase Auth user, applies the parent role, links the Firebase UID to the student, and generates a password-setup link. Configure the three server-only `FIREBASE_ADMIN_*` values from a Firebase service account. Never prefix these credentials with `NEXT_PUBLIC_`.
 
 ## Live driver location payload

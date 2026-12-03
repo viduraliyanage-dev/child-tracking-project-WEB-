@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="si">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ilama Preschool — Web & Mobile System Flow</title>
+  <style>
+    :root { --ink: #163d3b; --green: #208577; --mint: #e4f2ec; --muted: #586e6b; --line: #dbe6e0; --orange: #ef8965; }
+    * { box-sizing: border-box; }
+    html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { margin: 0; background: #dfe8e3; color: var(--ink); font-family: "Nirmala UI", "Iskoola Pota", sans-serif; font-size: 12px; line-height: 1.75; }
+    .page { width: 210mm; height: 297mm; margin: 20px auto; padding: 17mm 20mm 20mm; background: white; position: relative; break-after: page; box-shadow: 0 4px 30px #163d3b16; }
+    .page:last-child { break-after: auto; }
+    .running { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 17px; font-size: 10px; color: var(--muted); }
+    .running strong { color: var(--green); font-size: 12px; }
+    .eyebrow { color: var(--green); font-size: 10px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; margin: 0 0 10px; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: 39px; line-height: 1.28; letter-spacing: -1.4px; margin: 12px 0 16px; }
+    h1 span { color: var(--green); }
+    h2 { font-size: 25px; line-height: 1.55; margin-bottom: 13px; letter-spacing: -.45px; }
+    h3 { font-size: 15px; line-height: 1.7; margin: 16px 0 7px; }
+    p { margin-bottom: 9px; }
+    ul, ol { margin: 7px 0 12px; padding-left: 21px; }
+    li { padding-left: 3px; margin-bottom: 6px; }
+    strong { font-weight: 700; }
+    .lead { color: var(--muted); font-size: 14px; line-height: 1.9; }
+    .small { font-size: 11px; color: var(--muted); }
+    .pill { display: inline-block; background: var(--mint); color: var(--green); border-radius: 20px; padding: 4px 12px; font-weight: 700; font-size: 10px; }
+    .cover-hero { background: #f3f7f5; border: 1px solid var(--line); border-radius: 22px; padding: 28px 27px; margin: 24px 0 23px; position: relative; overflow: hidden; }
+    .cover-hero::after { content: ""; position: absolute; width: 100px; height: 100px; border-radius: 50%; background: #f4d58a; right: -32px; top: -38px; }
+    .flow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 18px 0; }
+    .node { background: var(--mint); border: 1px solid #c9e1d6; border-radius: 13px; padding: 13px 11px; flex: 1; text-align: center; line-height: 1.6; }
+    .node b { display: block; font-size: 13px; }
+    .node small { font-size: 10px; color: var(--muted); }
+    .node.hub { background: var(--ink); color: white; flex: 1.15; }
+    .node.hub small { color: #c2ded5; }
+    .arrow { color: var(--green); font-size: 22px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 11.5px; }
+    th { text-align: left; background: var(--ink); color: white; font-size: 10px; letter-spacing: .2px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    tr:nth-child(odd) td { background: #f7faf8; }
+    .note { background: #f0f7f3; border-left: 4px solid var(--green); border-radius: 0 10px 10px 0; padding: 12px 15px; margin: 15px 0; }
+    .note p:last-child { margin-bottom: 0; }
+    .warm { background: #fff3eb; border-color: var(--orange); }
+    #page-4 .note { margin: 12px 0; padding: 11px 15px; }
+    .step { display: flex; gap: 12px; align-items: flex-start; margin: 13px 0; }
+    .step .num { width: 27px; height: 27px; flex: 0 0 27px; display: flex; justify-content: center; align-items: center; background: var(--mint); color: var(--green); border-radius: 9px; font-size: 12px; font-weight: 700; margin-top: 3px; }
+    .step p { margin-bottom: 0; }
+    .step b { display: block; font-size: 13px; margin-bottom: 2px; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; margin: 13px 0; }
+    .card { border: 1px solid var(--line); border-radius: 13px; padding: 14px 15px; background: #fafcfb; }
+    .card h3 { margin-top: 0; }
+    .card p:last-child { margin-bottom: 0; }
+    .route { background: var(--ink); color: white; border-radius: 14px; padding: 12px 18px; font-size: 12px; line-height: 1.9; margin: 13px 0; }
+    .footer { position: absolute; left: 20mm; right: 20mm; bottom: 11mm; display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 8px; font-size: 9px; line-height: 1.5; color: var(--muted); }
+    .footer b { color: var(--green); }
+    .contents { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; font-size: 11px; color: var(--muted); margin-top: 14px; }
+    .contents span { border-bottom: 1px solid var(--line); padding: 7px 0; }
+    .contents b { color: var(--green); margin-right: 7px; }
+    @page { size: A4; margin: 0; }
+    @media print { body { background: white; } .page { margin: 0; box-shadow: none; } }
+  </style>
+</head>
+<body>
+  <section class="page" id="page-1">
+    <div class="running"><strong>ILAMA PRESCHOOL</strong><span>SYSTEM FLOW · සිංහල මාර්ගෝපදේශය</span></div>
+    <main class="content">
+      <div class="cover-hero">
+        <span class="pill">WEB + MOBILE APP</span>
+        <h1>එකම system එකකින්<br><span>Nursery වැඩ සහ<br>ආරක්ෂිත ගමන්.</span></h1>
+        <p class="lead">Admin setup එකේ සිට school journey එක අවසන් වන තුරු,<br>ඔයාගේ web සහ mobile app එක වැඩ කරන සම්පූර්ණ flow එක.</p>
+        <p class="small" style="margin: 17px 0 0;">සකස් කළ දිනය: 2026 දෙසැම්බර් 02 · දැනට ඇති project code එක අනුව</p>
+      </div>
+      <h3>Web එක සහ app එක එකට වැඩ කරන්නේ කොහොමද?</h3>
+      <p>මේක <strong>Preschool management සහ school transport tracking</strong> එකට සම්බන්ධ කරපු system එකක්. Web සහ mobile දෙකම එකම <strong>Firebase Authentication සහ Realtime Database</strong> භාවිත කරනවා. ඒ නිසා save කළ වෙනස්කම් අදාළ අනෙක් screens වලත් realtime පෙන්වනවා.</p>
+      <div class="flow">
+        <div class="node"><b>Web portals</b><small>Admin · Teacher · Parent</small></div>
+        <span class="arrow">↔</span>
+        <div class="node hub"><b>Firebase</b><small>Accounts + shared data</small></div>
+        <span class="arrow">↔</span>
+        <div class="node"><b>Mobile app</b><small>Parent · Driver</small></div>
+      </div>
+      <table aria-label="User roles">
+        <thead><tr><th>කෙනා</th><th>භාවිත කරන තැන</th><th>ප්‍රධාන වැඩ</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Admin</strong></td><td>Web</td><td>Students, drivers, routes, teachers සහ account access</td></tr>
+          <tr><td><strong>Teacher</strong></td><td>Web</td><td>Classroom attendance සහ මාසික fees</td></tr>
+          <tr><td><strong>Parent</strong></td><td>Web + Mobile</td><td>තමන්ගේ childrenගේ journeys, fees සහ attendance</td></tr>
+          <tr><td><strong>Driver</strong></td><td>Mobile</td><td>Trips, GPS, QR boarding, chat සහ emergency alerts</td></tr>
+        </tbody>
+      </table>
+      <div class="contents">
+        <span><b>02</b> Admin setup සහ account access</span><span><b>03</b> Login, guide සහ Parent සූදානම</span>
+        <span><b>04</b> Driver trip, QR සහ live tracking</span><span><b>05</b> Teacher records සහ Parent views</span>
+        <span><b>06</b> Chat, emergency සහ trip අවසානය</span>
+      </div>
+    </main>
+    <div class="footer"><span>Ilama Preschool · Web & Mobile System Flow</span><b>01 / 06</b></div>
+  </section>
+
+  <section class="page" id="page-2">
+    <div class="running"><strong>ILAMA PRESCHOOL</strong><span>SETUP & ACCOUNT ACCESS</span></div>
+    <main class="content">
+      <p class="eyebrow">01 · Admin setup</p>
+      <h2>මුලින් nursery එක සහ accounts සකස් කරනවා</h2>
+      <p>Admin web portal එකට login වෙලා nursery එකේ මූලික records දානවා.</p>
+      <div class="step"><span class="num">1</span><div><b>Routes</b><p>Route name, start, destination සහ stops දාලා route එක හදනවා.</p></div></div>
+      <div class="step"><span class="num">2</span><div><b>Drivers</b><p>Driverගේ name, mobile access email, phone, license සහ vehicle දාලා අදාළ route එක assign කරනවා.</p></div></div>
+      <div class="step"><span class="num">3</span><div><b>Students</b><p>Childගේ details, class, parent name/email, phone, address සහ route දානවා. Student ID එක generate වෙනවා. එකම parentට children කිහිපදෙනෙක් link කරන්නත් පුළුවන්.</p></div></div>
+      <div class="step"><span class="num">4</span><div><b>Teachers</b><p>Teacherගේ name, වෙනම email එක, phone සහ initial password එකක් දාලා teacher account එක හදනවා. Teacherට ඒ account details ලබා දෙනවා.</p></div></div>
+      <div class="note warm"><p><strong>Save සහ Access වෙනම actions දෙකක්.</strong> Student හෝ driver record එක Save කළාට විතරක් login access ලැබෙන්නේ නැහැ. Admin වෙනම <strong>Access</strong> දෙන්න ඕන.</p></div>
+
+      <h3>Parent account එක activate කරන flow එක</h3>
+      <div class="route">Admin → Students → අදාළ childගේ <strong>Access</strong><br>Parent → Web login → <strong>First time here? Create your password</strong></div>
+      <p>Access දුන්නාම approved parent email එකට Firebase account එක create/reuse කරලා childව parent account එකට link කරනවා. Parent web එකෙන් මුල් password එක හදාගත් පසු, <strong>ඒ email/password එකෙන්ම web සහ mobile දෙකටම</strong> login වෙන්න පුළුවන්.</p>
+
+      <h3>Driver account එක activate කරන flow එක</h3>
+      <div class="route">Admin → Drivers → <strong>Access</strong><br>Driver → Mobile → <strong>Driver</strong> → approved email + පළමු password එක</div>
+      <p>Driver මුල් login එකේදී password එක සකස් කරගෙන account එක activate කරනවා. ඒ සඳහා mobile app එකේ <strong>EXPO_PUBLIC_WEB_API_URL</strong> එක phone එකෙන් සම්බන්ධ විය හැකි web server URL එකකට configure කරලා තියෙන්න ඕන.</p>
+      <p class="small">Driverට Access දෙන වෙලාවේ ඔහුගේ route එකට දැනට අයත් studentsගේ driver mapping එකත් update කරනවා. Student route සහ driver route නිවැරදිව assign කිරීම වැදගත්.</p>
+    </main>
+    <div class="footer"><span>Admin records → Approved access → First login</span><b>02 / 06</b></div>
+  </section>
+
+  <section class="page" id="page-3">
+    <div class="running"><strong>ILAMA PRESCHOOL</strong><span>LOGIN & PARENT PREPARATION</span></div>
+    <main class="content">
+      <p class="eyebrow">02 · Login සහ app guide</p>
+      <h2>තමන්ගේ role එකට අදාළ portal එකට යනවා</h2>
+      <p>Login වෙද්දී account එකේ role එක verify කරලා අදාළ screen එක පෙන්වනවා.</p>
+      <div class="two">
+        <div class="card"><h3>Web</h3><p>Admin → Admin dashboard<br>Teacher → Classroom dashboard<br>Parent → Parent dashboard</p></div>
+        <div class="card"><h3>Mobile</h3><p>Parent → Parent portal<br>Driver → Driver console</p></div>
+      </div>
+      <h3>පළමු වතාවේ පෙන්වන guide එක</h3>
+      <p>Mobile එකේ පළමු signed-out launch එකේ welcome guide එක පෙන්වනවා. Account එකකින් පළමු වතාවට sign in වුණාම Parent හෝ Driver role එකට අදාළ guide එක ලැබෙනවා.</p>
+      <p><strong>Next / Back / Skip / Get started</strong> buttons තියෙනවා. Guide එක අවසන් කළාම හෝ Skip කළාම ඒක device එකේ මතක තියාගන්නවා.</p>
+      <div class="note"><p><strong>නැවත බලන්න:</strong> Login screen, Parent → Profile, හෝ Driver → Home එකේ <strong>Replay app guide</strong> button එක ඔබන්න.</p></div>
+
+      <p class="eyebrow" style="margin-top: 28px;">03 · Parent උදේ සූදානම</p>
+      <h2>Pickup එක සහ childගේ availability සකස් කරනවා</h2>
+      <div class="step"><span class="num">1</span><div><b>Home බලනවා</b><p>තමන්ට link කරපු children සහ ඒ අයගේ Waiting / Boarded status බලනවා.</p></div></div>
+      <div class="step"><span class="num">2</span><div><b>Pickup location save කරනවා</b><p>Pickup point එකේ ඉඳලා Pickup → <strong>Use my current location</strong> ඔබනවා. GPS permission දුන්නාම location එක save වෙලා driverගේ map එකට පෙන්වනවා. Point එක වෙනස් නම් <strong>Update current location</strong> භාවිත කරනවා.</p></div></div>
+      <div class="step"><span class="num">3</span><div><b>අද child එන්නේ නැත්නම් Absent today</b><p>Childගේ card එකෙන් absent mark කරනවා. එතකොට driverගේ available children list එකෙන් සහ boarding eligibility එකෙන් අයින් වෙනවා. Plans වෙනස් නම් <strong>Mark present</strong> කරනවා.</p></div></div>
+      <div class="step"><span class="num">4</span><div><b>QR student pass එක සූදානම් කරනවා</b><p>Profile එකේ එක් එක් childට වෙනම QR pass එකක් තියෙනවා. QR code එක tap කරලා ලොකු කරලා driverට පෙන්වන්න පුළුවන්.</p></div></div>
+      <p class="small">Transport absence එක ශ්‍රී ලංකා වේලාවෙන් ඊළඟ මධ්‍යම රාත්‍රියේ expire වෙනවා. එකම pickup point එක share කරන තවත් present child කෙනෙක් ඉන්නවා නම් ඒ pickup marker එක තවදුරටත් පෙන්වනවා.</p>
+    </main>
+    <div class="footer"><span>Verified login → Guide → Pickup / Absence → Student pass</span><b>03 / 06</b></div>
+  </section>
+
+  <section class="page" id="page-4">
+    <div class="running"><strong>ILAMA PRESCHOOL</strong><span>DRIVER TRIP & LIVE JOURNEY</span></div>
+    <main class="content">
+      <p class="eyebrow">04 · Driver trip ආරම්භය</p>
+      <h2>GPS share කරලා children board කරනවා</h2>
+      <div class="route">Driver → Home → <strong>Start trip & share GPS</strong></div>
+      <p>Location permissions දුන්නාම trip එක active වෙලා phone GPS position එක Firebase එකට යවනවා. Parentට bus position එක live බලන්න පුළුවන්.</p>
+      <ul>
+        <li>Trip එකේ bus location සහ journey trail එක update වෙනවා.</li>
+        <li>Active trip එකේ මිනිත්තු 10ක interval එකකට පසු ලැබෙන අදාළ GPS update එකෙන් route point එකක් save වෙනවා.</li>
+        <li>Route tab එකෙන් <strong>Save a route point now</strong> භාවිත කරලා manually save කරන්නත් පුළුවන්.</li>
+        <li>Driverගේ Map එකේ bus, parent pickup points, route points සහ nursery destination බලන්න පුළුවන්.</li>
+      </ul>
+      <div class="note"><p><strong>GPS ක්‍රියාකාරීත්වය:</strong> Expo Go භාවිත කරන විට app එක open කරලා තියාගන්න ඕන. Background GPS සඳහා development/production build එක සහ අදාළ permissions අවශ්‍යයි. Phone OS එක අනුව updates ප්‍රමාද වෙන්න පුළුවන්.</p></div>
+
+      <p class="eyebrow" style="margin-top: 25px;">05 · QR boarding</p>
+      <h3>Child bus එකට නගින වෙලාවේ</h3>
+      <div class="route">Parent → Profile → Childගේ QR pass<br>Driver → <strong>Scan & board a child</strong> / Children → <strong>Scan student QR</strong></div>
+      <p>Driver camera permission දීලා pass එක scan කරනවා. System එක childව හඳුනාගෙන මේ කරුණු check කරනවා:</p>
+      <div class="note"><p><strong>Board කිරීමට:</strong> child මේ driverට assign කර තිබිය යුතුයි; access active විය යුතුයි; අද transport absent නොවිය යුතුයි.</p><p><strong>ප්‍රතිඵලය:</strong> Waiting → Boarded. නැවත scan කළොත් <strong>Already boarded</strong> පෙන්වනවා.</p></div>
+      <p>Boarding status එක database එකට save වෙනවා. Parent mobile සහ web views වලත් ඒ update එක realtime පෙන්වනවා.</p>
+
+      <h3>Parent journey එක follow කරනවා</h3>
+      <p>Web එකේ <strong>Track bus</strong> හෝ mobile එකේ <strong>Track</strong> භාවිත කරනවා. Web tracking එකේ driver, vehicle, route, speed සහ last update details පෙන්වනවා. Mobile tracking එකේ bus position, trail, pickup සහ nursery destination බලන්න පුළුවන්.</p>
+      <p class="small">Live position පෙන්වීමට driver GPS share කළ යුතුයි. Children කිහිපදෙනෙක් තිබේ නම් අදාළ childගේ journey එක තෝරා බලනවා.</p>
+    </main>
+    <div class="footer"><span>Start trip → GPS updates → QR boarding → Parent tracking</span><b>04 / 06</b></div>
+  </section>
+
+  <section class="page" id="page-5">
+    <div class="running"><strong>ILAMA PRESCHOOL</strong><span>CLASSROOM RECORDS & PARENT VIEWS</span></div>
+    <main class="content">
+      <p class="eyebrow">06 · Teacher portal</p>
+      <h2>Nursery attendance සහ fees update කරනවා</h2>
+      <p>Admin හදාදුන්න account එකෙන් Teacher web එකට login වෙනවා. Teacher dashboard එකේ nursery students සහ parent contact details බලන්න පුළුවන්. Student name එකෙන් search කරන්නත් class අනුව filter කරන්නත් පුළුවන්.</p>
+      <div class="two">
+        <div class="card"><h3>Classroom attendance</h3><p>අදාළ දිනය තෝරලා studentගේ attendance <strong>Present / Absent / Late</strong> ලෙස mark කරනවා. අවශ්‍ය නම් පෙර දිනයක record එක බලන්න හෝ correct කරන්න පුළුවන්.</p></div>
+        <div class="card"><h3>Monthly fees</h3><p>අදාළ මාසයට <strong>Amount due</strong>, <strong>Total paid</strong> සහ teacher note එකක් දානවා. Total paid කියන්නේ ඒ මාසයට මේ වන විට ගෙවා ඇති මුළු එකතුවයි.</p></div>
+      </div>
+      <div class="route" style="text-align:center;"><strong>Outstanding balance = Amount due − Total paid</strong></div>
+      <p>Fees සහ classroom attendance records save වුණාම ඒවාට අදාළ parent views realtime update වෙනවා.</p>
+
+      <h3>Parentට records පෙන්වන තැන්</h3>
+      <table aria-label="Parent school records">
+        <thead><tr><th>Platform</th><th>යන තැන</th><th>බලන්න පුළුවන් දේ</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Web</strong></td><td>Parent dashboard → Fees / Attendance</td><td>අදාළ child, මාසය හෝ දිනය තෝරා records බලනවා.</td></tr>
+          <tr><td><strong>Mobile</strong></td><td>School → Fees / Attendance</td><td>Amount due, total paid, balance, note සහ classroom attendance.</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top: 15px;">Parentට තමන්ට active ලෙස link කරපු childrenගේ records පමණක් බලන්න පුළුවන්. Record එකක් තවම දාලා නැත්නම් <strong>not yet recorded</strong> ලෙස පෙන්වනවා.</p>
+
+      <div class="note warm"><p><strong>Attendance වර්ග දෙකක් තියෙනවා.</strong></p><p>Parent mobile එකෙන් දාන <strong>Absent today</strong> කියන්නේ අද transport එකට child එනවාද කියන setting එක. Teacher දාන <strong>Present / Absent / Late</strong> කියන්නේ classroom attendance එක.</p><p>මේවා වෙනම records. එකක් වෙනස් කළාට අනෙක ස්වයංක්‍රීයව වෙනස් වෙන්නේ නැහැ.</p></div>
+      <div class="note"><p><strong>Fees කියන්නේ payment tracking.</strong> මුදල් ගෙවීම්වල records සහ balance track කරනවා. දැනට online payment gateway එකක් හරහා app එකෙන් මුදල් ගෙවන feature එකක් නැහැ.</p></div>
+    </main>
+    <div class="footer"><span>Teacher updates → Shared records → Parent web / mobile</span><b>05 / 06</b></div>
+  </section>
+
+  <section class="page" id="page-6">
+    <div class="running"><strong>ILAMA PRESCHOOL</strong><span>COMMUNICATION & TRIP COMPLETION</span></div>
+    <main class="content">
+      <p class="eyebrow">07 · Journey එක අතරතුර communication</p>
+      <h2>Parent සහ Driver සම්බන්ධව ඉන්නවා</h2>
+      <h3>Childට අදාළ chat conversation එක</h3>
+      <p>Parent mobile Home එකේ childගේ card එකෙන් <strong>Message driver</strong> යවනවා. Driverගේ <strong>Chat</strong> tab එකේ childගේ name සහ student ID එකට අදාළ conversation එක පෙන්වනවා. Driverට එතැනින් reply කරන්න පුළුවන්.</p>
+      <p>Parentට තමන්ගේ childගේ conversation එකත් driverට තමන්ට assign කරපු childrenගේ conversationsත් ලබා දෙනවා.</p>
+
+      <h3>Emergency alert එකක් යවන flow එක</h3>
+      <p>Driver Home එකේ optional message එකක් දාලා <strong>Send emergency alert</strong> ඔබනවා. Alert එක route එකට අදාළ parentsට පෙන්වනවා. GPS location එක ලැබුණොත් ඒකත් alert එකට attach වෙනවා.</p>
+      <p>Parentට alert එක, banner එක හෝ emergency notification එක tap කරලා map එක බලන්න පුළුවන්. ලබා ගත හැකි alert position, bus position සහ nursery destination එහි පෙන්වනවා.</p>
+      <div class="note warm"><p><strong>Notification සීමාව:</strong> දැනට realtime alerts සහ local notifications parent app එක running වෙද්දී වැඩ කරනවා. App එක සම්පූර්ණයෙන් close කරලා තිබුණත් remote push යැවීමට වෙනම server push integration එකක් අවශ්‍යයි.</p></div>
+
+      <p class="eyebrow" style="margin-top: 24px;">08 · Trip එක අවසන් කිරීම</p>
+      <h3>Nursery destination save කරලා GPS නවත්වනවා</h3>
+      <div class="step"><span class="num">1</span><div><b>Nursery GPS save කිරීම</b><p>Nursery එකේ ඉඳලා Driver → Route → <strong>Save nursery GPS location</strong> කරනවා. ඒ destination එක parent tracking සහ emergency maps වල පෙන්වනවා.</p></div></div>
+      <div class="step"><span class="num">2</span><div><b>Stop trip & GPS</b><p>Journey එක අවසන් වුණාම Home එකෙන් trip එක stop කරනවා. Live GPS sharing සහ automatic route point saving නවතිනවා.</p></div></div>
+      <div class="step"><span class="num">3</span><div><b>ඊළඟ trip එකට සූදානම් කිරීම</b><p>අදාළ children සඳහා <strong>Mark waiting</strong> කරනවා. Boarding status එක ස්වයංක්‍රීයව reset වෙන්නේ නැහැ.</p></div></div>
+
+      <h3>දවසක ප්‍රධාන flow එක</h3>
+      <div class="route" style="font-size: 11.5px;">Admin setup සහ access → Parent pickup / absence → Driver start trip<br>→ QR boarding → Live tracking සහ communication → Teacher records<br>→ Driver stop trip → ඊළඟ trip එකට Mark waiting</div>
+    </main>
+    <div class="footer"><span>Ilama Preschool · දැනට ඇති code එක අනුව සකස් කළ මාර්ගෝපදේශය</span><b>06 / 06</b></div>
+  </section>
+</body>
+</html>
