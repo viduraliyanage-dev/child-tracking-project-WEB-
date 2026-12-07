@@ -10,6 +10,9 @@ export function ManagementPage({type}:{type:"students"|"drivers"|"routes"}){
  function open(item:any=null){setEditing(item);setMultiple(false);setShow(true)}
  async function save(form:FormData){
   const raw:any={};form.forEach((value,key)=>raw[key]=value);
+  if (type === "students" && typeof raw.parentEmail === "string") {
+  raw.parentEmail = raw.parentEmail.trim();
+}
   const sibling={name:raw.secondName,age:raw.secondAge,className:raw.secondClassName};
   delete raw.secondName;delete raw.secondAge;delete raw.secondClassName;delete raw.multiple;
   const id=editing?.id||(type==="students"?`LR-${Date.now().toString().slice(-5)}`:type==="drivers"?`DRV-${Date.now().toString().slice(-4)}`:`RT-${Date.now().toString().slice(-4)}`);
