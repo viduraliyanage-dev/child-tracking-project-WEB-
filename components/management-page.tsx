@@ -6,8 +6,28 @@ export function ManagementPage({type}:{type:"students"|"drivers"|"routes"}){
  const {drivers,routes}=useFirebaseData(),[items,setItems]=useState<any[]>([]),[search,setSearch]=useState(""),[show,setShow]=useState(false),[editing,setEditing]=useState<any>(null),[multiple,setMultiple]=useState(false),[notice,setNotice]=useState("");
  const meta={students:["Student management",Users],drivers:["Driver management",Bus],routes:["Route management",RouteIcon]}[type],Icon=meta[1] as typeof Users;
  useEffect(()=>{if(database)return onValue(ref(database,type),s=>setItems(displayRecords(s.val(),type)),e=>setNotice(e.message));const saved=localStorage.getItem(`little-routes-${type}`);setItems(savedRecords(saved,type))},[type]);
- const filtered=search.trim()?items.filter(x=>[x.name,x.id,x.className,x.parentName,x.parentEmail,x.phone,x.vehicle,x.routeId,x.license].some(v=>String(v||"").toLowerCase().includes(search.trim().toLowerCase()))):items;
- function open(item:any=null){setEditing(item);setMultiple(false);setShow(true)}
+const query = search.trim().toLowerCase();
+
+const filtered = query
+  ? items.filter((item) => {
+      const fields = [
+        item.name,
+        item.id,
+        item.parentName,
+        item.parentEmail,
+        item.phone,
+        item.vehicle,
+        item.routeId,
+        item.license,
+      ];
+
+      if (type === "students") fields.push(item.className);
+
+      return fields.some((value) =>
+        String(value ?? "").toLowerCase().includes(query)
+      );
+    })
+  : items; function open(item:any=null){setEditing(item);setMultiple(false);setShow(true)}
  async function save(form:FormData){
   const raw:any={};form.forEach((value,key)=>raw[key]=value);
   const sibling={name:raw.secondName,age:raw.secondAge,className:raw.secondClassName};
