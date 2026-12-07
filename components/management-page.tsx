@@ -59,12 +59,17 @@ function Editor({type,editing,multiple,setMultiple,close,save,routes,drivers,Ico
     aria-invalid={Boolean(parentEmailError)}
     aria-describedby={parentEmailError ? "parent-email-error" : undefined}
     onChange={() => setParentEmailError("")}
-    onInvalid={(event) => {
-      if (event.currentTarget.validity.typeMismatch) {
-        event.preventDefault();
-        setParentEmailError("Enter a valid email address.");
-      }
-    }}
+    onInvalid=onInvalid={(event) => {
+  const { valueMissing, typeMismatch } = event.currentTarget.validity;
+
+  if (valueMissing) {
+    event.preventDefault();
+    setParentEmailError("Parent access email is required.");
+  } else if (typeMismatch) {
+    event.preventDefault();
+    setParentEmailError("Enter a valid email address.");
+  }
+}}
   />
   {parentEmailError && (
     <small id="parent-email-error" role="alert">
