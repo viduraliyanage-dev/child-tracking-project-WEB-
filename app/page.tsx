@@ -35,6 +35,30 @@ export default function Home() {
           </div>
         </div>
       </section>
+      <section className="home-shortcuts" aria-labelledby="home-shortcuts-title">
+        <div className="home-shortcuts-heading">
+          <span className="eyebrow">Quick access</span>
+          <h2 id="home-shortcuts-title">Your day, a little easier.</h2>
+          <p>Choose where you&apos;d like to go.</p>
+        </div>
+        <div className="home-shortcuts-grid">
+          <Link className="home-shortcut" href="/login?role=parent">
+            <span className="home-shortcut-icon"><Heart aria-hidden="true" /></span>
+            <span className="home-shortcut-copy"><strong>Parent portal</strong><span>View your child&apos;s nursery updates.</span></span>
+            <ChevronRight className="home-shortcut-arrow" aria-hidden="true" />
+          </Link>
+          <Link className="home-shortcut" href="/login?role=teacher">
+            <span className="home-shortcut-icon"><GraduationCap aria-hidden="true" /></span>
+            <span className="home-shortcut-copy"><strong>Teacher portal</strong><span>Manage attendance and classroom records.</span></span>
+            <ChevronRight className="home-shortcut-arrow" aria-hidden="true" />
+          </Link>
+          <Link className="home-shortcut" href="/track-system">
+            <span className="home-shortcut-icon"><Bus aria-hidden="true" /></span>
+            <span className="home-shortcut-copy"><strong>Bus tracking</strong><span>Follow your little one&apos;s journey.</span></span>
+            <ChevronRight className="home-shortcut-arrow" aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
       <section id="programs" className="section">
         <div className="section-title"><span>Care for every little moment</span><h2>Happy days. Calmer journeys.</h2><p>Thoughtful care, playful learning and peace of mind, together in one happy place.</p></div>
         <div className="feature-grid">
